@@ -38,10 +38,10 @@ export const proyectos = [
     ],
     // Tomadas del panel real con un servidor de demostración (datos inventados)
     capturas: [
-      { archivo: '/capturas/1-monitoreo.png', texto: 'Monitoreo: estado del escaneo automático y equipos detectados' },
-      { archivo: '/capturas/6-dispositivos-escaneados.png', texto: 'Dispositivos escaneados y estado de su agente' },
-      { archivo: '/capturas/2-aviso-tiempo-real.png', texto: 'Aviso en tiempo real de un equipo nuevo' },
-      { archivo: '/capturas/3-detalle-equipo.png', texto: 'Detalle de un equipo, con lo que reporta su agente' },
+      { archivo: `${import.meta.env.BASE_URL}capturas/1-monitoreo.png`, texto: 'Monitoreo: estado del escaneo automático y equipos detectados' },
+      { archivo: `${import.meta.env.BASE_URL}capturas/6-dispositivos-escaneados.png`, texto: 'Dispositivos escaneados y estado de su agente' },
+      { archivo: `${import.meta.env.BASE_URL}capturas/2-aviso-tiempo-real.png`, texto: 'Aviso en tiempo real de un equipo nuevo' },
+      { archivo: `${import.meta.env.BASE_URL}capturas/3-detalle-equipo.png`, texto: 'Detalle de un equipo, con lo que reporta su agente' },
     ],
   },
   {
@@ -81,10 +81,10 @@ export const proyectos = [
     ],
     // Tomadas del sitio corriendo en local con un usuario y recetas de prueba
     capturas: [
-      { archivo: '/capturas/receta-1-mis-recetas.png', texto: 'Recetas guardadas, con sus ingredientes y pasos' },
-      { archivo: '/capturas/receta-2-busqueda-ingredientes.png', texto: 'Búsqueda de recetas por ingredientes' },
-      { archivo: '/capturas/receta-3-detalle.png', texto: 'Detalle de una receta antes de guardarla' },
-      { archivo: '/capturas/receta-4-colecciones.png', texto: 'Colecciones para organizar las recetas' },
+      { archivo: `${import.meta.env.BASE_URL}capturas/receta-1-mis-recetas.png`, texto: 'Recetas guardadas, con sus ingredientes y pasos' },
+      { archivo: `${import.meta.env.BASE_URL}capturas/receta-2-busqueda-ingredientes.png`, texto: 'Búsqueda de recetas por ingredientes' },
+      { archivo: `${import.meta.env.BASE_URL}capturas/receta-3-detalle.png`, texto: 'Detalle de una receta antes de guardarla' },
+      { archivo: `${import.meta.env.BASE_URL}capturas/receta-4-colecciones.png`, texto: 'Colecciones para organizar las recetas' },
     ],
   },
 ]
