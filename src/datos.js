@@ -93,20 +93,36 @@ export const proyectos = [
 // "donde" dice la empresa en la que trabajé el caso, no el producto ni el cliente.
 export const produccion = [
   {
-    titulo: 'Envío masivo de SMS, correo y WhatsApp',
+    titulo: 'Servicios de mensajería reutilizables',
     donde: 'Alta Ingeniería',
-    problema: 'Enviar miles de mensajes sin bloquear la pantalla y sin perder la cuenta de cuáles salieron.',
+    problema: 'Varios módulos necesitaban enviar correo, SMS y WhatsApp, cada canal con su proveedor y sus límites, sin bloquear la pantalla.',
     solucion:
-      'La pantalla solo guarda la campaña; un job por cron la procesa en cola, registra el estado de cada destinatario y el motivo si la campaña se detiene, y devuelve el saldo de lo que el proveedor reporta como fallido. En SMS se controlan la longitud y el costo de cada mensaje.',
-    stack: ['PHP', 'MySQL', 'cron', 'Monolog'],
+      'Un servicio por canal que todos los módulos usan igual: cada envío entra en una cola que procesa un job programado, se guarda el estado de cada destinatario, cada cuenta tiene un límite diario, se devuelve el saldo de lo que el proveedor reporta como fallido y las credenciales se guardan cifradas. Integrado con SMTP, la API de WhatsApp de Meta y un proveedor de SMS.',
+    stack: ['PHP', 'PostgreSQL', 'cron', 'Monolog'],
   },
   {
-    titulo: 'Webhook de estados de mensajes',
+    titulo: 'Integración con APIs externas y webhooks',
     donde: 'Alta Ingeniería',
-    problema: 'Recibir de Meta el estado de cada mensaje (enviado, entregado, leído, fallido) en una URL pública.',
+    problema: 'Conectar cuentas con Meta y recibir en una URL pública el estado de cada mensaje (enviado, entregado, leído, fallido).',
     solucion:
-      'Verificación de la firma HMAC-SHA256 de cada petición, límites de tamaño y de peticiones por IP en nginx, y datos personales enmascarados en los registros.',
-    stack: ['PHP', 'nginx', 'HMAC'],
+      'Conexión de cuentas en la que el token nunca llega al navegador; verificación de la firma HMAC-SHA256 de cada aviso, límites de tamaño y de peticiones por IP en nginx, y datos personales enmascarados en los registros.',
+    stack: ['PHP', 'nginx', 'HMAC', 'OAuth'],
+  },
+  {
+    titulo: 'Consistencia de datos: transacciones e idempotencia',
+    donde: 'Alta Ingeniería',
+    problema: 'Operaciones que tocan varias tablas (un recibo con su movimiento contable, un cambio masivo con su historial) no pueden quedar a medias, y una respuesta perdida no puede producir un cobro doble.',
+    solucion:
+      'Cada operación va completa en una sola transacción, con su bitácora incluida: si falla un paso no queda nada guardado. Las compras repetidas se rechazan y, si se pierde la respuesta, se consulta si la primera quedó registrada. En bases sin transacciones, respaldo de cada fila y simulación del cambio antes de aplicarlo.',
+    stack: ['PHP', 'PostgreSQL', 'MySQL', 'PHPUnit'],
+  },
+  {
+    titulo: 'Seguridad y control de acceso',
+    donde: 'Alta Ingeniería',
+    problema: 'Controlar el acceso a decenas de vistas de un sistema PHP sin reescribirlas, y que los usuarios recuperaran su clave sin soporte.',
+    solucion:
+      'Un punto único en el servidor que revisa la sesión y el permiso antes de entregar cada vista y responde 401, 403 o 404 según el caso, reutilizando las tablas de permisos existentes y con sesión que vence por inactividad. Recuperación de contraseña con un enlace de un solo uso.',
+    stack: ['PHP', 'POO', 'Sesiones'],
   },
   {
     titulo: 'Migración de un sistema heredado',
@@ -114,55 +130,15 @@ export const produccion = [
     problema: 'Pasar una plataforma de afiliación y pago de seguridad social de un sistema PHP antiguo a una arquitectura nueva sin perder reglas que solo estaban en el código viejo.',
     solucion:
       'Levanté las reglas de negocio del sistema anterior, las separé en módulos con pruebas unitarias y las conecté a la API existente, conservando los nombres de tablas y campos para no romper la integración.',
-    stack: ['PHP', 'Vue 3', 'TypeScript', 'Vitest'],
+    stack: ['PHP', 'Vue 3', 'TypeScript', 'Vitest', 'PHPUnit'],
   },
   {
-    titulo: 'Venta de paquetes de mensajes',
+    titulo: 'De una estructura fija a una configurable',
     donde: 'Alta Ingeniería',
-    problema: 'Cada empresa compra paquetes de SMS o WhatsApp y los gasta al enviar; no se podía cobrar dos veces ni enviar sin saldo.',
+    problema: 'La jerarquía de un plan estaba escrita en el código; cambiarla exigía programar.',
     solucion:
-      'Compra y consumo por empresa, bloqueo del envío sin saldo, protección contra compras repetidas cuando se pierde la respuesta y devolución de lo que Meta reporta como fallido.',
-    stack: ['PHP', 'Vue 3', 'TypeScript', 'Vitest'],
-  },
-  {
-    titulo: 'Módulo de ingresos y gastos',
-    donde: 'Alta Ingeniería',
-    problema: 'Registrar los movimientos de dinero con su comprobante y sus cuentas contables.',
-    solucion:
-      'API y pantallas para registrar, listar y anular movimientos, administrar las cuentas PUC, imprimir el comprobante y exportar a Excel.',
-    stack: ['PHP', 'Vue 3', 'TypeScript'],
-  },
-  {
-    titulo: 'Correo por empresa y recuperación de contraseña',
-    donde: 'Alta Ingeniería',
-    problema: 'Que cada empresa enviara desde su propia cuenta y que los usuarios pudieran recuperar su clave sin soporte.',
-    solucion:
-      'Servicio de correo reutilizable con la contraseña de cada cuenta cifrada y su historial de cambios, y recuperación de clave con un enlace de un solo uso.',
-    stack: ['PHP', 'Vue 3', 'SMTP', 'Monolog'],
-  },
-  {
-    titulo: 'Jerarquía configurable de un plan',
-    donde: 'Alta Ingeniería',
-    problema: 'El plan tenía fija la jerarquía de líneas, programas y subprogramas; cambiarla exigía tocar el código.',
-    solucion:
-      'La reestructuré como un árbol de niveles configurable, con un flujo de solicitud y aprobación de cadenas de valor y fichas en PDF, y comparación automática de los valores de cada proyecto (XML) contra el plan.',
+      'La convertí en un árbol de niveles configurable, con un flujo de solicitud y aprobación, fichas en PDF y comparación automática de los valores de cada proyecto (XML) contra el plan.',
     stack: ['PHP', 'MySQL', 'pdfmake', 'XML'],
-  },
-  {
-    titulo: 'Control de acceso centralizado',
-    donde: 'Alta Ingeniería',
-    problema: 'Reforzar el acceso a las vistas de un sistema heredado de PHP, con decenas de pantallas, sin reescribirlas ni instalar dependencias.',
-    solucion:
-      'Un punto único en el servidor que revisa la sesión y el permiso antes de entregar cada vista y responde 401, 403 o 404 según el caso. Reutiliza las tablas de permisos que ya existían, con clases separadas para la sesión, el permiso y la entrega. Sesión con vencimiento por inactividad y por jornada. Implementado en el ambiente de desarrollo.',
-    stack: ['PHP', 'POO', 'MySQL', 'Sesiones'],
-  },
-  {
-    titulo: 'Cambios de datos sin transacciones',
-    donde: 'Alta Ingeniería',
-    problema: 'Ampliar el plan de 4 a 5 años sobre tablas MyISAM, donde un UPDATE que falla a la mitad no se puede deshacer.',
-    solucion:
-      'Respaldo por id de cada fila antes de tocarla, simulación del cambio antes de aplicarlo, y los años del plan leídos de la configuración en lugar de escritos en el código.',
-    stack: ['MySQL', 'PHP'],
   },
   {
     titulo: 'Módulos de gestión de salud',
@@ -183,8 +159,7 @@ export const produccion = [
     titulo: 'Pedidos de meseros integrados con la caja',
     donde: 'Alta Ingeniería',
     problema: 'Los meseros necesitaban tomar pedidos por mesa que llegaran a la caja del restaurante.',
-    solucion:
-      'App de pedidos integrada con la API de la caja; reforcé la seguridad de las consultas y agregué el filtro por empresa.',
+    solucion: 'App de pedidos integrada con la API de la caja, con filtro por empresa.',
     stack: ['PHP', 'MySQL', 'API REST'],
   },
   {
@@ -237,11 +212,11 @@ export const laboratorio = [
 export const habilidades = [
   { grupo: 'Backend', items: ['PHP (Slim)', 'Node.js', 'Express', 'Next.js (API)', 'C++ (Crow)', 'MVC'] },
   { grupo: 'Procesos en segundo plano', items: ['Colas', 'Jobs con cron', 'bullmq', 'Redis Streams', 'Webhooks'] },
-  { grupo: 'Bases de datos', items: ['MySQL', 'Prisma', 'Redis', 'Migraciones'] },
+  { grupo: 'Bases de datos', items: ['MySQL', 'PostgreSQL', 'Prisma', 'Redis', 'Transacciones', 'Migraciones'] },
   { grupo: 'Integraciones', items: ['APIs REST', 'WhatsApp Business (Meta)', 'SMS', 'WebSocket / Socket.IO', 'RSS/XML', 'nmap'] },
   { grupo: 'Reportes y documentos', items: ['PDF con pdfmake y jsPDF', 'Exportación a Excel', 'Etiquetas para impresora'] },
   { grupo: 'Infraestructura y diagnóstico', items: ['Docker', 'nginx', 'Linux / WSL', 'Monolog', 'pino', 'Dynatrace', 'Grafana'] },
-  { grupo: 'Pruebas y trabajo en equipo', items: ['Vitest', 'Playwright', 'Git y GitHub', 'Pull requests y revisión de código'] },
+  { grupo: 'Pruebas y trabajo en equipo', items: ['Vitest', 'PHPUnit', 'Playwright', 'Git y GitHub', 'Pull requests y revisión de código'] },
   { grupo: 'IA en local', items: ['ComfyUI', 'LibreChat', 'Qwen 8B'] },
   {
     grupo: 'Frontend: componentes, estado y consumo de APIs',
