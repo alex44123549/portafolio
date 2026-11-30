@@ -93,36 +93,106 @@ export const proyectos = [
 // "donde" dice la empresa en la que trabajé el caso, no el producto ni el cliente.
 export const produccion = [
   {
-    titulo: 'Servicios de mensajería reutilizables',
+    titulo: 'Cola genérica de procesos asíncronos',
     donde: 'Alta Ingeniería',
-    problema: 'Varios módulos necesitaban enviar correo, SMS y WhatsApp, cada canal con su proveedor y sus límites, sin bloquear la pantalla.',
+    problema: 'Varios procesos largos (campañas de correo, SMS y WhatsApp, transmisión de planillas) no podían correr dentro de la petición del usuario, y cada uno iba a necesitar su propia cola.',
     solucion:
-      'Un servicio por canal que todos los módulos usan igual: cada envío entra en una cola que procesa un job programado, se guarda el estado de cada destinatario, cada cuenta tiene un límite diario, se devuelve el saldo de lo que el proveedor reporta como fallido y las credenciales se guardan cifradas. Integrado con SMTP, la API de WhatsApp de Meta y un proveedor de SMS.',
-    stack: ['PHP', 'PostgreSQL', 'cron', 'Monolog'],
+      'Una sola cola reutilizable: una clase base con lo común (candado por proceso, turnos entre empresas para que ninguna acapare el envío, detección de procesos interrumpidos y borrado de datos personales al terminar) y una interfaz que cada proceso implementa con lo suyo. Un proceso nuevo solo implementa esa interfaz. La procesa un job programado con cron.',
+    stack: ['PHP', 'PostgreSQL', 'cron', 'POO'],
   },
   {
-    titulo: 'Integración con APIs externas y webhooks',
+    titulo: 'Jobs programados con cron',
     donde: 'Alta Ingeniería',
-    problema: 'Conectar cuentas con Meta y recibir en una URL pública el estado de cada mensaje (enviado, entregado, leído, fallido).',
+    problema: 'Las campañas y la consulta del estado de los SMS tienen que correr solas, fuera de la petición del usuario y sin que nadie las dispare.',
     solucion:
-      'Conexión de cuentas en la que el token nunca llega al navegador; verificación de la firma HMAC-SHA256 de cada aviso, límites de tamaño y de peticiones por IP en nginx, y datos personales enmascarados en los registros.',
-    stack: ['PHP', 'nginx', 'HMAC', 'OAuth'],
+      'Scripts de consola que el cron ejecuta cada minuto dentro del contenedor: atienden la cola, consultan al proveedor el resultado de cada envío, terminan con un código de salida claro y guardan sus fallas en su propio archivo de registro.',
+    stack: ['PHP', 'cron', 'Docker', 'Linux'],
   },
   {
-    titulo: 'Consistencia de datos: transacciones e idempotencia',
+    titulo: 'Tareas diferidas con PHP-FPM',
     donde: 'Alta Ingeniería',
-    problema: 'Operaciones que tocan varias tablas (un recibo con su movimiento contable, un cambio masivo con su historial) no pueden quedar a medias, y una respuesta perdida no puede producir un cobro doble.',
+    problema: 'Al crear una campaña, el usuario no puede quedarse esperando a que se procese.',
     solucion:
-      'Cada operación va completa en una sola transacción, con su bitácora incluida: si falla un paso no queda nada guardado. Las compras repetidas se rechazan y, si se pierde la respuesta, se consulta si la primera quedó registrada. En bases sin transacciones, respaldo de cada fila y simulación del cambio antes de aplicarlo.',
-    stack: ['PHP', 'PostgreSQL', 'MySQL', 'PHPUnit'],
+      'El servidor responde de inmediato y sigue trabajando en el mismo proceso con fastcgi_finish_request, sin depender de que el navegador siga conectado y sin el límite de tiempo de PHP, teniendo en cuenta el límite propio de FPM. Si una tarea falla, se registra sin afectar la respuesta; si se pierde, la cola la marca como interrumpida en vez de enviarla tarde.',
+    stack: ['PHP-FPM', 'nginx', 'PHP'],
   },
   {
-    titulo: 'Seguridad y control de acceso',
+    titulo: 'Registro de la aplicación (logs)',
     donde: 'Alta Ingeniería',
-    problema: 'Controlar el acceso a decenas de vistas de un sistema PHP sin reescribirlas, y que los usuarios recuperaran su clave sin soporte.',
+    problema: 'Los errores del servidor no quedaban registrados de forma ordenada, y diagnosticar una falla en producción era adivinar.',
     solucion:
-      'Un punto único en el servidor que revisa la sesión y el permiso antes de entregar cada vista y responde 401, 403 o 404 según el caso, reutilizando las tablas de permisos existentes y con sesión que vence por inactividad. Recuperación de contraseña con un enlace de un solo uso.',
+      'Registro con Monolog (PSR-3) de la aplicación y de cada error 5xx, un evento por línea y sin datos personales. El registro nunca rompe una petición, y cada una de esas garantías tiene su prueba.',
+    stack: ['PHP', 'Monolog', 'PSR-3', 'PHPUnit'],
+  },
+  {
+    titulo: 'Servicios de envío de correo, SMS y WhatsApp',
+    donde: 'Alta Ingeniería',
+    problema: 'Integrar tres proveedores distintos, cada uno con su API, sus límites y su forma de reportar el resultado.',
+    solucion:
+      'Un servicio por canal integrado con SMTP, un proveedor de SMS y la API de WhatsApp de Meta: estado de cada destinatario según lo que responde el proveedor, límite diario por cuenta, control de la longitud y el costo de cada SMS, y devolución del saldo de lo que el proveedor reporta como fallido.',
+    stack: ['PHP', 'SMTP', 'API REST', 'Monolog'],
+  },
+  {
+    titulo: 'Credenciales cifradas',
+    donde: 'Alta Ingeniería',
+    problema: 'Cada empresa envía correo desde su propia cuenta, así que el sistema tiene que guardar contraseñas de terceros.',
+    solucion: 'Contraseñas guardadas cifradas, nunca devueltas a la pantalla, y con historial de cada cambio.',
+    stack: ['PHP', 'Cifrado', 'PostgreSQL'],
+  },
+  {
+    titulo: 'Webhook de estados de mensajes',
+    donde: 'Alta Ingeniería',
+    problema: 'Recibir de Meta el estado de cada mensaje (enviado, entregado, leído, fallido) en una URL pública.',
+    solucion:
+      'Verificación de la firma HMAC-SHA256 de cada petición, límites de tamaño y de peticiones por IP en nginx, y datos personales enmascarados en los registros.',
+    stack: ['PHP', 'nginx', 'HMAC'],
+  },
+  {
+    titulo: 'Conexión de cuentas con Meta',
+    donde: 'Alta Ingeniería',
+    problema: 'Que cada empresa conectara su número de WhatsApp sin que el token de acceso quedara expuesto.',
+    solucion:
+      'El navegador solo recibe un código de un solo uso; el servidor lo cambia por el token y lo guarda, así el token nunca llega al navegador.',
+    stack: ['PHP', 'OAuth', 'Meta Graph API'],
+  },
+  {
+    titulo: 'Atomicidad con transacciones',
+    donde: 'Alta Ingeniería',
+    problema: 'Operaciones que tocan varias tablas, como un recibo con su movimiento contable o un cambio masivo con su historial, no pueden quedar a medias.',
+    solucion:
+      'Cada operación va completa en una sola transacción, con su bitácora incluida: si falla un paso, no queda nada guardado.',
+    stack: ['PHP', 'PostgreSQL', 'PHPUnit'],
+  },
+  {
+    titulo: 'Idempotencia en compras',
+    donde: 'Alta Ingeniería',
+    problema: 'Si se pierde la respuesta de una compra, el usuario vuelve a intentar y se cobra dos veces.',
+    solucion:
+      'El servidor rechaza la misma compra repetida en pocos segundos, y la pantalla, ante una respuesta perdida, bloquea la compra hasta confirmar en el historial si la primera quedó registrada.',
+    stack: ['PHP', 'Vue 3', 'TypeScript', 'Vitest'],
+  },
+  {
+    titulo: 'Cambios seguros en tablas sin transacciones',
+    donde: 'Alta Ingeniería',
+    problema: 'Actualizar datos en tablas MyISAM, donde un UPDATE que falla a la mitad no se puede deshacer.',
+    solucion:
+      'Respaldo por id de cada fila antes de tocarla y simulación del cambio antes de aplicarlo, para poder volver atrás fila por fila.',
+    stack: ['MySQL', 'PHP'],
+  },
+  {
+    titulo: 'Control de acceso centralizado',
+    donde: 'Alta Ingeniería',
+    problema: 'Controlar el acceso a decenas de vistas de un sistema PHP sin reescribirlas ni instalar dependencias.',
+    solucion:
+      'Un punto único en el servidor que revisa la sesión y el permiso antes de entregar cada vista y responde 401, 403 o 404 según el caso, reutilizando las tablas de permisos existentes, con clases separadas para la sesión, el permiso y la entrega, y sesión que vence por inactividad.',
     stack: ['PHP', 'POO', 'Sesiones'],
+  },
+  {
+    titulo: 'Recuperación de contraseña',
+    donde: 'Alta Ingeniería',
+    problema: 'Que los usuarios pudieran recuperar su clave sin pedírsela a soporte.',
+    solucion: 'Recuperación por correo con un enlace de un solo uso.',
+    stack: ['PHP', 'Vue 3', 'SMTP'],
   },
   {
     titulo: 'Migración de un sistema heredado',
