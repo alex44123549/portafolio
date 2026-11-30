@@ -148,14 +148,6 @@ export const produccion = [
     stack: ['PHP', 'nginx', 'HMAC'],
   },
   {
-    titulo: 'Conexión de cuentas con Meta',
-    donde: 'Alta Ingeniería',
-    problema: 'Que cada empresa conectara su número de WhatsApp sin que el token de acceso quedara expuesto.',
-    solucion:
-      'El navegador solo recibe un código de un solo uso; el servidor lo cambia por el token y lo guarda, así el token nunca llega al navegador.',
-    stack: ['PHP', 'OAuth', 'Meta Graph API'],
-  },
-  {
     titulo: 'Atomicidad con transacciones',
     donde: 'Alta Ingeniería',
     problema: 'Operaciones que tocan varias tablas, como un recibo con su movimiento contable o un cambio masivo con su historial, no pueden quedar a medias.',
@@ -197,10 +189,10 @@ export const produccion = [
   {
     titulo: 'Migración de un sistema heredado',
     donde: 'Alta Ingeniería',
-    problema: 'Pasar una plataforma de afiliación y pago de seguridad social de un sistema PHP antiguo a una arquitectura nueva sin perder reglas que solo estaban en el código viejo.',
+    problema: 'Pasar una aplicación monolítica en PHP y jQuery a una arquitectura separada de API y SPA, sin perder reglas de negocio que solo estaban en el código antiguo.',
     solucion:
-      'Levanté las reglas de negocio del sistema anterior, las separé en módulos con pruebas unitarias y las conecté a la API existente, conservando los nombres de tablas y campos para no romper la integración.',
-    stack: ['PHP', 'Vue 3', 'TypeScript', 'Vitest', 'PHPUnit'],
+      'Extraje las reglas leyendo el código heredado y las pasé a módulos TypeScript independientes de la interfaz, con pruebas unitarias. Frontend en Vue 3 (Composition API, Pinia) sobre una API REST en PHP Slim; catálogos parametrizados desde la base de datos en lugar de escritos en el código, y el esquema existente conservado para no romper la integración.',
+    stack: ['Vue 3', 'TypeScript', 'Pinia', 'PHP Slim', 'Vitest'],
   },
   {
     titulo: 'De una estructura fija a una configurable',
