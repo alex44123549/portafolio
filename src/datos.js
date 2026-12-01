@@ -89,12 +89,12 @@ export const proyectos = [
   },
 ]
 
-// Trabajo en producción, contado como problema → solución. Sin nombres de clientes; de los empleos anteriores sí se nombra la empresa.
-// "donde" dice la empresa en la que trabajé el caso, no el producto ni el cliente.
+// Trabajo en producción, contado como problema → solución. Sin nombres de clientes ni de empresas.
+// "donde" es genérico (Experiencia empresarial), a veces con el tipo de trabajo; nunca la empresa, el producto ni el cliente.
 export const produccion = [
   {
     titulo: 'Cola genérica de procesos asíncronos',
-    donde: 'Alta Ingeniería',
+    donde: 'Experiencia empresarial',
     problema: 'Varios procesos largos (campañas de correo, SMS y WhatsApp, transmisión de planillas) no podían correr dentro de la petición del usuario, y cada uno iba a necesitar su propia cola.',
     solucion:
       'Una sola cola reutilizable: una clase base con lo común (candado por proceso, turnos entre empresas para que ninguna acapare el envío, detección de procesos interrumpidos y borrado de datos personales al terminar) y una interfaz que cada proceso implementa con lo suyo. Un proceso nuevo solo implementa esa interfaz. La procesa un job programado con cron.',
@@ -102,7 +102,7 @@ export const produccion = [
   },
   {
     titulo: 'Jobs programados con cron',
-    donde: 'Alta Ingeniería',
+    donde: 'Experiencia empresarial',
     problema: 'Las campañas y la consulta del estado de los SMS tienen que correr solas, fuera de la petición del usuario y sin que nadie las dispare.',
     solucion:
       'Scripts de consola que el cron ejecuta cada minuto dentro del contenedor: atienden la cola, consultan al proveedor el resultado de cada envío, terminan con un código de salida claro y guardan sus fallas en su propio archivo de registro.',
@@ -110,7 +110,7 @@ export const produccion = [
   },
   {
     titulo: 'Tareas diferidas con PHP-FPM',
-    donde: 'Alta Ingeniería',
+    donde: 'Experiencia empresarial',
     problema: 'Al crear una campaña, el usuario no puede quedarse esperando a que se procese.',
     solucion:
       'El servidor responde de inmediato y sigue trabajando en el mismo proceso con fastcgi_finish_request, sin depender de que el navegador siga conectado y sin el límite de tiempo de PHP, teniendo en cuenta el límite propio de FPM. Si una tarea falla, se registra sin afectar la respuesta; si se pierde, la cola la marca como interrumpida en vez de enviarla tarde.',
@@ -118,7 +118,7 @@ export const produccion = [
   },
   {
     titulo: 'Registro de la aplicación (logs)',
-    donde: 'Alta Ingeniería',
+    donde: 'Experiencia empresarial',
     problema: 'Los errores del servidor no quedaban registrados de forma ordenada, y diagnosticar una falla en producción era adivinar.',
     solucion:
       'Registro con Monolog (PSR-3) de la aplicación y de cada error 5xx, un evento por línea y sin datos personales. El registro nunca rompe una petición, y cada una de esas garantías tiene su prueba.',
@@ -126,7 +126,7 @@ export const produccion = [
   },
   {
     titulo: 'Servicios de envío de correo, SMS y WhatsApp',
-    donde: 'Alta Ingeniería',
+    donde: 'Experiencia empresarial',
     problema: 'Integrar tres proveedores distintos, cada uno con su API, sus límites y su forma de reportar el resultado.',
     solucion:
       'Un servicio por canal integrado con SMTP, un proveedor de SMS y la API de WhatsApp de Meta: estado de cada destinatario según lo que responde el proveedor, límite diario por cuenta, control de la longitud y el costo de cada SMS, y devolución del saldo de lo que el proveedor reporta como fallido.',
@@ -134,14 +134,14 @@ export const produccion = [
   },
   {
     titulo: 'Credenciales cifradas',
-    donde: 'Alta Ingeniería',
+    donde: 'Experiencia empresarial',
     problema: 'Cada empresa envía correo desde su propia cuenta, así que el sistema tiene que guardar contraseñas de terceros.',
     solucion: 'Contraseñas guardadas cifradas, nunca devueltas a la pantalla, y con historial de cada cambio.',
     stack: ['PHP', 'Cifrado', 'PostgreSQL'],
   },
   {
     titulo: 'Webhook de estados de mensajes',
-    donde: 'Alta Ingeniería',
+    donde: 'Experiencia empresarial',
     problema: 'Recibir de Meta el estado de cada mensaje (enviado, entregado, leído, fallido) en una URL pública.',
     solucion:
       'Verificación de la firma HMAC-SHA256 de cada petición, límites de tamaño y de peticiones por IP en nginx, y datos personales enmascarados en los registros.',
@@ -149,7 +149,7 @@ export const produccion = [
   },
   {
     titulo: 'Atomicidad con transacciones',
-    donde: 'Alta Ingeniería',
+    donde: 'Experiencia empresarial',
     problema: 'Operaciones que tocan varias tablas, como un recibo con su movimiento contable o un cambio masivo con su historial, no pueden quedar a medias.',
     solucion:
       'Cada operación va completa en una sola transacción, con su bitácora incluida: si falla un paso, no queda nada guardado.',
@@ -157,7 +157,7 @@ export const produccion = [
   },
   {
     titulo: 'Idempotencia en compras',
-    donde: 'Alta Ingeniería',
+    donde: 'Experiencia empresarial',
     problema: 'Si se pierde la respuesta de una compra, el usuario vuelve a intentar y se cobra dos veces.',
     solucion:
       'El servidor rechaza la misma compra repetida en pocos segundos, y la pantalla, ante una respuesta perdida, bloquea la compra hasta confirmar en el historial si la primera quedó registrada.',
@@ -165,7 +165,7 @@ export const produccion = [
   },
   {
     titulo: 'Cambios seguros en tablas sin transacciones',
-    donde: 'Alta Ingeniería',
+    donde: 'Experiencia empresarial',
     problema: 'Actualizar datos en tablas MyISAM, donde un UPDATE que falla a la mitad no se puede deshacer.',
     solucion:
       'Respaldo por id de cada fila antes de tocarla y simulación del cambio antes de aplicarlo, para poder volver atrás fila por fila.',
@@ -173,7 +173,7 @@ export const produccion = [
   },
   {
     titulo: 'Control de acceso centralizado',
-    donde: 'Alta Ingeniería',
+    donde: 'Experiencia empresarial',
     problema: 'Controlar el acceso a decenas de vistas de un sistema PHP sin reescribirlas ni instalar dependencias.',
     solucion:
       'Un punto único en el servidor que revisa la sesión y el permiso antes de entregar cada vista y responde 401, 403 o 404 según el caso, reutilizando las tablas de permisos existentes, con clases separadas para la sesión, el permiso y la entrega, y sesión que vence por inactividad.',
@@ -181,14 +181,14 @@ export const produccion = [
   },
   {
     titulo: 'Recuperación de contraseña',
-    donde: 'Alta Ingeniería',
+    donde: 'Experiencia empresarial',
     problema: 'Que los usuarios pudieran recuperar su clave sin pedírsela a soporte.',
     solucion: 'Recuperación por correo con un enlace de un solo uso.',
     stack: ['PHP', 'Vue 3', 'SMTP'],
   },
   {
     titulo: 'Migración de un sistema heredado',
-    donde: 'Alta Ingeniería',
+    donde: 'Experiencia empresarial',
     problema: 'Pasar una aplicación monolítica en PHP y jQuery a una arquitectura separada de API y SPA, sin perder reglas de negocio que solo estaban en el código antiguo.',
     solucion:
       'Extraje las reglas leyendo el código heredado y las pasé a módulos TypeScript independientes de la interfaz, con pruebas unitarias. Frontend en Vue 3 (Composition API, Pinia) sobre una API REST en PHP Slim; catálogos parametrizados desde la base de datos en lugar de escritos en el código, y el esquema existente conservado para no romper la integración.',
@@ -196,7 +196,7 @@ export const produccion = [
   },
   {
     titulo: 'De una estructura fija a una configurable',
-    donde: 'Alta Ingeniería',
+    donde: 'Experiencia empresarial',
     problema: 'La jerarquía de un plan estaba escrita en el código; cambiarla exigía programar.',
     solucion:
       'La convertí en un árbol de niveles configurable, con un flujo de solicitud y aprobación, fichas en PDF y comparación automática de los valores de cada proyecto (XML) contra el plan.',
@@ -204,7 +204,7 @@ export const produccion = [
   },
   {
     titulo: 'Módulos de gestión de salud',
-    donde: 'Alta Ingeniería',
+    donde: 'Experiencia empresarial',
     problema: 'La IPS necesitaba registrar la historia clínica odontológica e identificar las muestras del laboratorio.',
     solucion:
       'Historia clínica odontológica con odontograma, y stickers de laboratorio generados en PDF para impresoras de etiquetas.',
@@ -212,28 +212,28 @@ export const produccion = [
   },
   {
     titulo: 'Agenda de citas en MVC',
-    donde: 'Alta Ingeniería',
+    donde: 'Experiencia empresarial',
     problema: 'La agenda y la consulta de citas estaban mezcladas en archivos sin estructura y no se veían bien en celular.',
     solucion: 'Las migré a una arquitectura MVC, adaptables a celular, con exportación a Excel y PDF.',
     stack: ['PHP', 'MySQL', 'MVC'],
   },
   {
     titulo: 'Pedidos de meseros integrados con la caja',
-    donde: 'Alta Ingeniería',
+    donde: 'Experiencia empresarial',
     problema: 'Los meseros necesitaban tomar pedidos por mesa que llegaran a la caja del restaurante.',
     solucion: 'App de pedidos integrada con la API de la caja, con filtro por empresa.',
     stack: ['PHP', 'MySQL', 'API REST'],
   },
   {
     titulo: 'Monitoreo automatizado',
-    donde: 'Infodec · gateway de pagos',
+    donde: 'Experiencia empresarial · gateway de pagos',
     problema: 'Revisar a mano servidores y alarmas retrasaba la respuesta ante incidentes.',
     solucion: 'Automaticé con Playwright la revisión de los tableros de Grafana, simulando la navegación de una persona, con tareas programadas en Node.js desplegadas en una máquina virtual de Google Cloud.',
     stack: ['Node.js', 'Playwright', 'Grafana', 'Google Cloud'],
   },
   {
     titulo: 'Soporte a una pasarela de pagos',
-    donde: 'Infodec · gateway de pagos',
+    donde: 'Experiencia empresarial · gateway de pagos',
     problema: 'Una pasarela con arquitectura de microservicios, donde una caída o una base de datos lenta afecta el servicio.',
     solucion:
       'Monitoreé servidores, bases de datos y alarmas, gestioné los incidentes por tickets, correo y WhatsApp, envié reportes cada hora y me coordiné con otros equipos en despliegues y llamadas.',
@@ -241,7 +241,7 @@ export const produccion = [
   },
   {
     titulo: 'Clasificación de eventos de dispositivos',
-    donde: 'Ip Total · desarrollo',
+    donde: 'Experiencia empresarial · desarrollo',
     problema: 'Los eventos de los equipos monitoreados llegaban sin distinguir su gravedad.',
     solucion:
       'Otro desarrollador hacía la captura; yo programé, dentro de la plataforma, las reglas que los filtraban y los clasificaban como información, advertencia o error.',
@@ -249,7 +249,7 @@ export const produccion = [
   },
   {
     titulo: 'Una fórmula sin especificación',
-    donde: 'Ip Total · desarrollo',
+    donde: 'Experiencia empresarial · desarrollo',
     problema: 'Había que programar un cálculo sobre ciertos OID de los dispositivos, que solo se mostró en una reunión.',
     solucion: 'Deduje la lógica a partir de la demostración y la convertí en código dentro de la plataforma.',
     stack: ['Java', 'OID'],
