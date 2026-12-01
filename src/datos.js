@@ -23,6 +23,11 @@ export const proyectos = [
     stack: ['Node.js', 'Express', 'C++', 'Redis', 'MySQL'],
     estado: { texto: 'estable', tipo: 'ok' },
     demo: null,
+    // Solo los repositorios sin claves en su historial; el backend se agrega cuando se limpie su .env
+    repositorios: [
+      { nombre: 'Panel', url: 'https://github.com/Alex20613/ScannDeviceFront' },
+      { nombre: 'Agente', url: 'https://github.com/Alex20613/MonitoringAgent' },
+    ],
     piezas: [
       { nombre: 'Agente en cada equipo', tecnologia: 'C++ · Crow · PowerShell' },
       { nombre: 'Backend', tecnologia: 'Node.js · Express · Prisma · Redis Streams · bullmq' },
@@ -68,6 +73,10 @@ export const proyectos = [
     stack: ['PHP', 'Slim', 'React', 'MySQL', 'Redis', 'Docker'],
     estado: { texto: 'MVP', tipo: 'ok' },
     demo: null,
+    repositorios: [
+      { nombre: 'Backend', url: 'https://github.com/alex44123549/recetaFacilBackend' },
+      { nombre: 'Sitio', url: 'https://github.com/alex44123549/recetaFacilFront' },
+    ],
     piezas: [
       { nombre: 'Backend', tecnologia: 'PHP · Slim · RedBeanPHP · MySQL · Redis' },
       { nombre: 'Sitio', tecnologia: 'React · Material UI' },

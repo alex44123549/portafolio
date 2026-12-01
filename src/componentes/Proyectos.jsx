@@ -61,10 +61,19 @@ export default function Proyectos({ proyectos }) {
                         <li key={d}>{d}</li>
                       ))}
                     </ul>
-                    {p.demo && (
-                      <a className="boton" href={p.demo} target="_blank" rel="noopener noreferrer">
-                        Abrir demo
-                      </a>
+                    {(p.demo || p.repositorios?.length > 0) && (
+                      <div className="enlaces">
+                        {p.demo && (
+                          <a className="boton" href={p.demo} target="_blank" rel="noopener noreferrer">
+                            Abrir demo
+                          </a>
+                        )}
+                        {p.repositorios?.map((r) => (
+                          <a key={r.url} className="boton secundario" href={r.url} target="_blank" rel="noopener noreferrer">
+                            Código: {r.nombre}
+                          </a>
+                        ))}
+                      </div>
                     )}
                   </div>
                   {p.capturas && (
