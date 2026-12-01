@@ -261,8 +261,8 @@ export const laboratorio = [
   {
     titulo: 'Generación de imágenes con IA en local',
     descripcion:
-      'Instalé ComfyUI en mi equipo y lo configuré con varios modelos de imagen, como Pony y Anima. También dejé montados flujos para video, aunque casi no los he usado.',
-    stack: ['ComfyUI', 'Pony', 'Anima'],
+      'Instalé ComfyUI en mi equipo y lo configuré con varios modelos de imagen. También dejé montados flujos para video, aunque casi no los he usado.',
+    stack: ['ComfyUI'],
   },
   {
     titulo: 'Chat con un modelo de lenguaje propio',
