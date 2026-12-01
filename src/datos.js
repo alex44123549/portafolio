@@ -130,8 +130,8 @@ export const produccion = [
     donde: 'Experiencia empresarial',
     problema: 'Los errores del servidor no quedaban registrados de forma ordenada, y diagnosticar una falla en producción era adivinar.',
     solucion:
-      'Registro con Monolog (PSR-3) de la aplicación y de cada error 5xx, un evento por línea y sin datos personales. El registro nunca rompe una petición, y cada una de esas garantías tiene su prueba.',
-    stack: ['PHP', 'Monolog', 'PSR-3', 'PHPUnit'],
+      'Registro con Monolog (PSR-3) de la aplicación y de cada error 5xx, un evento por línea y sin datos personales. El registro nunca rompe una petición.',
+    stack: ['PHP', 'Monolog', 'PSR-3'],
   },
   {
     titulo: 'Servicios de envío de correo, SMS y WhatsApp',
@@ -162,7 +162,7 @@ export const produccion = [
     problema: 'Operaciones que tocan varias tablas, como un recibo con su movimiento contable o un cambio masivo con su historial, no pueden quedar a medias.',
     solucion:
       'Cada operación va completa en una sola transacción, con su bitácora incluida: si falla un paso, no queda nada guardado.',
-    stack: ['PHP', 'PostgreSQL', 'PHPUnit'],
+    stack: ['PHP', 'PostgreSQL'],
   },
   {
     titulo: 'Idempotencia en compras',
@@ -170,7 +170,7 @@ export const produccion = [
     problema: 'Si se pierde la respuesta de una compra, el usuario vuelve a intentar y se cobra dos veces.',
     solucion:
       'El servidor rechaza la misma compra repetida en pocos segundos, y la pantalla, ante una respuesta perdida, bloquea la compra hasta confirmar en el historial si la primera quedó registrada.',
-    stack: ['PHP', 'Vue 3', 'TypeScript', 'Vitest'],
+    stack: ['PHP', 'Vue 3', 'TypeScript'],
   },
   {
     titulo: 'Cambios seguros en tablas sin transacciones',
@@ -200,8 +200,8 @@ export const produccion = [
     donde: 'Experiencia empresarial',
     problema: 'Pasar una aplicación monolítica en PHP y jQuery a una arquitectura separada de API y SPA, sin perder reglas de negocio que solo estaban en el código antiguo.',
     solucion:
-      'Extraje las reglas leyendo el código heredado y las pasé a módulos TypeScript independientes de la interfaz, con pruebas unitarias. Frontend en Vue 3 (Composition API, Pinia) sobre una API REST en PHP Slim; catálogos parametrizados desde la base de datos en lugar de escritos en el código, y el esquema existente conservado para no romper la integración.',
-    stack: ['Vue 3', 'TypeScript', 'Pinia', 'PHP Slim', 'Vitest'],
+      'Extraje las reglas leyendo el código heredado y las pasé a módulos TypeScript independientes de la interfaz. Frontend en Vue 3 (Composition API, Pinia) sobre una API REST en PHP Slim; catálogos parametrizados desde la base de datos en lugar de escritos en el código, y el esquema existente conservado para no romper la integración.',
+    stack: ['Vue 3', 'TypeScript', 'Pinia', 'PHP Slim'],
   },
   {
     titulo: 'De una estructura fija a una configurable',
@@ -287,7 +287,7 @@ export const habilidades = [
   { grupo: 'Integraciones', items: ['APIs REST', 'WhatsApp Business (Meta)', 'SMS', 'WebSocket / Socket.IO', 'RSS/XML', 'nmap'] },
   { grupo: 'Reportes y documentos', items: ['PDF con pdfmake y jsPDF', 'Exportación a Excel', 'Etiquetas para impresora'] },
   { grupo: 'Infraestructura y diagnóstico', items: ['Docker', 'nginx', 'Linux / WSL', 'Monolog', 'pino', 'Dynatrace', 'Grafana'] },
-  { grupo: 'Pruebas y trabajo en equipo', items: ['Vitest', 'PHPUnit', 'Playwright', 'Git y GitHub', 'Pull requests y revisión de código'] },
+  { grupo: 'Automatización y trabajo en equipo', items: ['Playwright', 'Git y GitHub', 'Pull requests y revisión de código'] },
   { grupo: 'IA en local', items: ['ComfyUI', 'LibreChat', 'Qwen 8B'] },
   {
     grupo: 'Frontend: componentes, estado y consumo de APIs',
