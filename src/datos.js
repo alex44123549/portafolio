@@ -90,10 +90,13 @@ export const proyectos = [
     ],
     // Tomadas del sitio corriendo en local con un usuario y recetas de prueba
     capturas: [
-      { archivo: `${import.meta.env.BASE_URL}capturas/receta-1-mis-recetas.png`, texto: 'Recetas guardadas, con sus ingredientes y pasos' },
-      { archivo: `${import.meta.env.BASE_URL}capturas/receta-2-busqueda-ingredientes.png`, texto: 'Búsqueda de recetas por ingredientes' },
+      { archivo: `${import.meta.env.BASE_URL}capturas/receta-1-mis-recetas.png`, texto: 'Recetas guardadas en tarjetas, con sus ingredientes' },
+      { archivo: `${import.meta.env.BASE_URL}capturas/receta-2-busqueda-ingredientes.png`, texto: 'Nueva receta, paso 1: escoger ingredientes con sugerencias' },
+      { archivo: `${import.meta.env.BASE_URL}capturas/receta-5-resultados.png`, texto: 'Paso 2: recetas que coinciden con los ingredientes' },
       { archivo: `${import.meta.env.BASE_URL}capturas/receta-3-detalle.png`, texto: 'Detalle de una receta antes de guardarla' },
       { archivo: `${import.meta.env.BASE_URL}capturas/receta-4-colecciones.png`, texto: 'Colecciones para organizar las recetas' },
+      { archivo: `${import.meta.env.BASE_URL}capturas/receta-7-coleccion-abierta.png`, texto: 'Una colección abierta, con sus recetas' },
+      { archivo: `${import.meta.env.BASE_URL}capturas/receta-6-graficos.png`, texto: 'Gráficos sobre las recetas guardadas' },
     ],
   },
 ]
